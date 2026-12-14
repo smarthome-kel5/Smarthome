@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#0a1122">
+        <title>Smart Home Control</title>
+        <style>
+            :root {
+                color-scheme: dark;
+                --bg: #091224;
+                --panel: #121f39;
+                --line: #263a60;
+                --text: #edf4ff;
+                --muted: #9aaccb;
+                --cyan: #35d5e8;
+                --green: #38d99a;
+                --red: #ff7188;
+                --blue: #639cff
+            }
+
+            * {
+                box-sizing: border-box
+            }
+
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--text);
+                font: 15px/1.5 system-ui,Segoe UI,Arial,sans-serif
+            }
+
+            button,input,select {
+                font: inherit
+            }
+
+            aside {
+                position: fixed;
+                inset: 0 auto 0 0;
+                width: 230px;
+                background: #0d1930;
+                border-right: 1px solid var(--line);
+                padding: 24px 14px
+            }
+
+            aside h2 {
+                margin: 0 8px 25px;
+                font-size: 20px
+            }
+
+            nav {
+                display: grid;
+                gap: 8px
+            }
+
+            nav button {
+                background: transparent;
+                color: var(--muted);
+                text-align: left;
+                border: 0;
+                padding: 13px;
+                border-radius: 10px;
+                cursor: pointer
+            }
+
+            nav button.active,nav button:hover {
+                background: #1a3157;
+                color: var(--cyan)
+            }
+
+            main {
+                margin-left: 230px;
+                padding: 28px;
+                max-width: 1250px
+            }
+
+            header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 22px
+            }
+
+            h1 {
+                font-size: 27px;
+                margin: 0
+            }
+
+            h3 {
+                margin: 0 0 12px
+            }
+
+            .muted {
+                color: var(--muted);
+                font-size: 13px
+            }
+
+            .status {
+                font-weight: 700
+            }
+
+            .ok {
+                color: var(--green)
+            }
+
+            .bad {
+                color: var(--red)
+            }
+
+            .info {
+                color: var(--cyan)
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+                gap: 15px;
+                margin-bottom: 16px
+            }
+
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 16px;
+                padding: 19px;
+                min-width: 0
+            }
+
+            .big {
+                font-size: 29px;
+                font-weight: 800;
+                margin: 4px 0
+            }
+
+            .row {
+                display: flex;
+                gap: 9px;
+                flex-wrap: wrap;
+                margin-top: 14px
+            }
+
+            button.action {
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 10px 14px;
+                background: #20375f;
+                color: white;
+                cursor: pointer;
+                font-weight: 650
+            }
+
+            button.action:disabled {
+                opacity: .45;
+                cursor: not-allowed
+            }
+
+            button.primary {
+                background: var(--green);
+                color: #062719;
+                border-color: var(--green)
+            }
+
+            button.danger {
+                background: var(--red);
+                color: #310914;
+                border-color: var(--red)
+            }
+
+            .door {
+                width: 76px;
+                height: 112px;
+                border: 5px solid #30496f;
+                border-bottom-width: 8px;
+                border-radius: 7px 7px 0 0;
+                perspective: 350px;
+                background: #061c2d;
+                flex: none
+            }
+
+            .leaf {
+                height: 100%;
+                background: #2863b7;
+                transform-origin: left;
+                transition: transform .45s
+            }
+
+            .door.open .leaf {
+                transform: rotateY(-65deg)
+            }
+
+            .hero {
+                display: flex;
+                align-items: center;
+                gap: 22px
+            }
+
+            .metric {
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+                border-top: 1px solid var(--line);
+                padding: 9px 0
+            }
+
+            .metric span:first-child {
+                color: var(--muted)
+            }
+
+            .view {
+                display: none
+            }
+
+            .view.active {
+                display: block
+            }
+
+            input,select {
+                background: #0b1730;
+                color: var(--text);
+                border: 1px solid var(--line);
+                border-radius: 9px;
+                padding: 10px;
+                min-height: 42px
+            }
+
+            label {
+                display: grid;
+                gap: 5px;
+                color: var(--muted);
+                font-size: 13px;
+                flex: 1 1 170px
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 14px
+            }
+
+            th,td {
+                text-align: left;
+                padding: 11px 8px;
+                border-bottom: 1px solid var(--line);
+                overflow-wrap: anywhere
+            }
+
+            th {
+                color: var(--muted)
+            }
+
+            .tag {
+                border: 1px solid currentColor;
+                border-radius: 7px;
+                padding: 2px 8px;
+                font-size: 12px;
+                font-weight: 700
+            }
+
+            .toolbar {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                align-items: end;
+                margin-bottom: 14px
+            }
+
+            #toast {
+                position: fixed;
+                right: 18px;
+                top: 18px;
+                background: #20375f;
+                border: 1px solid var(--cyan);
+                border-radius: 10px;
+                padding: 12px 16px;
+                display: none;
+                z-index: 5
+            }
+
+            #toast.bad {
+                border-color: var(--red)
+            }
+
+            .demo {
+                display: inline-block;
+                background: #3a2e12;
+                color: #ffd36b;
+                border: 1px solid #82672c;
+                padding: 3px 8px;
+                border-radius: 7px;
+                font-size: 12px;
+                margin-top: 6px
+            }
+
+            @media(max-width: 760px) {
+                aside {
+                    inset:auto 0 0;
+                    width: 100%;
+                    height: 72px;
+                    padding: 6px;
+                    border: 0;
+                    border-top: 1px solid var(--line);
+                    z-index: 3
+                }
+
+                aside h2 {
+                    display: none
+                }
+
+                nav {
+                    display: flex;
+                    height: 100%;
+                    gap: 4px
+                }
+
+                nav button {
+                    flex: 1;
+                    text-align: center;
+                    padding: 8px 3px;
+                    font-size: 12px
+                }
+
+                main {
+                    margin: 0;
+                    padding: 18px 12px 92px
+                }
+
+                h1 {
+                    font-size: 23px
+                }
+
+                thead {
+                    display: none
+                }
+
+                tbody tr {
+                    display: block;
+                    padding: 8px 0;
+                    border-bottom: 1px solid var(--line)
+                }
+
+                td {
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 12px;
+                    border: 0;
+                    padding: 5px 3px;
+                    text-align: right
+                }
+
+                td:before {
+                    content: attr(data-label);
+                    color: var(--muted)
+                }
+
+                .hero {
+                    gap: 14px
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <aside>
+            <h2>⌂ Smart Home</h2>
+            <nav>
+                <button class="active" data-view="dashboard">⌂ Dashboard</button>
+                <button data-view="rfid">▣ RFID & History</button>
+                <button data-view="settings">⚙ Pengaturan</button>
+            </nav>
+        </aside>
+        <main>
+            <header>
+                <div>
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <div class="muted" id="clock">Memuat waktu...</div>
+                </div>
+                <div>
+                    <div id="connection" class="status">Menghubungkan...</div>
+                    <span id="demoFlag" class="demo" hidden>MODE DEMO — data simulasi</span>
+                </div>
+            </header>
+            <section id="dashboard" class="view active">
+                <div class="grid">
+                    <article class="card hero">
+                        <div id="doorGraphic" class="door">
+                            <div class="leaf"></div>
+                        </div>
+                        <div>
+                            <h3>Status pintu</h3>
+                            <p id="doorState" class="big">—</p>
+                            <div id="doorNote" class="muted">Menunggu data...</div>
+                            <div class="row">
+                                <button class="action danger" data-command="door-open">Buka pintu</button>
+                                <button class="action" data-command="door-close">Tutup pintu</button>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <h3>💡 Lampu rumah</h3>
+                        <p id="lightState" class="big">—</p>
+                        <div class="muted">LED GPIO 26</div>
+                        <div class="row">
+                            <button class="action primary" data-command="light-on">Nyalakan</button>
+                            <button class="action" data-command="light-off">Matikan</button>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <h3>◉ Status perangkat</h3>
+                        <div class="metric">
+                            <span>WiFi</span>
+                            <b id="wifiState">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Sinyal</span>
+                            <b id="rssi">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Servo</span>
+                            <b id="servoState">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>RFID</span>
+                            <b id="rfidState">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Total scan</span>
+                            <b id="totalScan">—</b>
+                        </div>
+                    </article>
+                </div>
+                <article class="card">
+                    <h3>Aktivitas RFID terbaru</h3>
+                    <div class="muted" style="margin-bottom:8px">Menampilkan maksimal 5 aktivitas terakhir.</div>
+                    <div style="overflow-x:auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>UID</th>
+                                    <th>Jenis</th>
+                                    <th>Hasil</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentRows"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <section id="rfid" class="view">
+                <div class="grid">
+                    <article class="card">
+                        <h3>Kartu terakhir</h3>
+                        <div class="metric">
+                            <span>UID</span>
+                            <b id="lastUid">Belum ada</b>
+                        </div>
+                        <div class="metric">
+                            <span>Jenis</span>
+                            <b id="lastType">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Hasil</span>
+                            <b id="lastResult">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Waktu</span>
+                            <b id="lastTime">—</b>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <h3>Status pembaca</h3>
+                        <div class="metric">
+                            <span>MFRC522</span>
+                            <b id="rfidReader">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Total pemindaian</span>
+                            <b id="scanCount">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Jenis kartu diterima</span>
+                            <b>MIFARE 1KB</b>
+                        </div>
+                    </article>
+                </div>
+                <article class="card">
+                    <h3>Riwayat akses</h3>
+                    <div class="toolbar">
+                        <label>
+                            Cari UID<input id="searchUid" type="search" placeholder="Contoh: A1:B2">
+                        </label>
+                        <label>
+                            Filter hasil
+                            <select id="filterResult">
+                                <option value="">Semua status</option>
+                                <option value="true">Diterima</option>
+                                <option value="false">Ditolak</option>
+                            </select>
+                        </label>
+                        <button class="action" id="refreshLogs">↻ Refresh riwayat</button>
+                    </div>
+                    <div style="overflow-x:auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Waktu</th>
+                                    <th>UID</th>
+                                    <th>Jenis</th>
+                                    <th>Hasil</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allRows"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <section id="settings" class="view">
+                <div class="grid">
+                    <article class="card">
+                        <h3>💡 Kontrol lampu</h3>
+                        <p id="lightState2" class="big">—</p>
+                        <div class="row">
+                            <button class="action primary" data-command="light-on">Nyalakan</button>
+                            <button class="action" data-command="light-off">Matikan</button>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <h3>🚪 Kontrol pintu servo</h3>
+                        <p id="doorState2" class="big">—</p>
+                        <div class="muted">RFID membuka 2 detik; perintah web membuka 5 detik.</div>
+                        <div class="row">
+                            <button class="action danger" data-command="door-open">Buka pintu</button>
+                            <button class="action" data-command="door-close">Tutup sekarang</button>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <h3>Status aktuator</h3>
+                        <div class="metric">
+                            <span>Servo</span>
+                            <b id="servoState2">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Buzzer</span>
+                            <b id="buzzerState">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Uptime</span>
+                            <b id="uptime">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>RSSI</span>
+                            <b id="rssi2">—</b>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <h3>Informasi jaringan</h3>
+                        <div class="metric">
+                            <span>SSID</span>
+                            <b id="deviceSsid">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>IP Address</span>
+                            <b id="deviceIp">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Hostname</span>
+                            <b id="deviceHost">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>MAC</span>
+                            <b id="deviceMac">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Heap bebas</span>
+                            <b id="deviceHeap">—</b>
+                        </div>
+                        <div class="metric">
+                            <span>Versi RFID</span>
+                            <b id="deviceVersion">—</b>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <h3>Konfigurasi pin</h3>
+                        <div class="metric">
+                            <span>RC522 SS / RST</span>
+                            <b>5 / 22</b>
+                        </div>
+                        <div class="metric">
+                            <span>SCK / MISO / MOSI</span>
+                            <b>18 / 19 / 23</b>
+                        </div>
+                        <div class="metric">
+                            <span>Servo</span>
+                            <b>13</b>
+                        </div>
+                        <div class="metric">
+                            <span>Buzzer</span>
+                            <b>27</b>
+                        </div>
+                        <div class="metric">
+                            <span>LED</span>
+                            <b>26</b>
+                        </div>
+                    </article>
+                </div>
+                <button class="action" id="refreshDevice">↻ Refresh informasi perangkat</button>
+            </section>
+        </main>
+        <div id="toast" role="status"></div>
+        <script>
+            'use strict';
+            const $ = id => document.getElementById(id);
+            let demo = false
+              , state = null
+              , logs = []
+              , busy = false
+              , pollTimer = null;
+            const mock = {
+                door: false,
+                doorRemaining: 0,
+                light: false,
+                wifi: true,
+                rssi: -48,
+                total: 3,
+                servo: true,
+                angle: 0,
+                rfid: true,
+                buzzer: false,
+                uptime: 3600,
+                epoch: Math.floor(Date.now() / 1000),
+                synced: true
+            };
+            const mockLogs = [{
+                t: '14/12/2026 19:10:12',
+                uid: 'A1:B2:C3:D4',
+                type: 'MIFARE 1KB',
+                ok: true
+            }, {
+                t: '14/12/2026 18:55:03',
+                uid: '11:22:33:44',
+                type: 'MIFARE 1KB',
+                ok: false
+            }, {
+                t: '14/12/2026 18:40:21',
+                uid: 'A1:B2:C3:D4',
+                type: 'MIFARE 1KB',
+                ok: true
+            }];
+            function notify(msg, bad=false) {
+                const t = $('toast');
+                t.textContent = msg;
+                t.className = bad ? 'bad' : '';
+                t.style.display = 'block';
+                clearTimeout(notify.timer);
+                notify.timer = setTimeout( () => t.style.display = 'none', 3000)
+            }
+            function showView(name) {
+                document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === name));
+                document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+                $('pageTitle').textContent = {
+                    dashboard: 'Dashboard',
+                    rfid: 'RFID Access & History',
+                    settings: 'Device Control & Settings'
+                }[name];
+                location.hash = name;
+                if (name === 'settings' && !demo)
+                    loadDevice()
+            }
+            document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+            function duration(s) {
+                return Math.floor(s / 86400) + ' hari ' + new Date((s % 86400) * 1000).toISOString().slice(11, 19)
+            }
+            function badge(ok) {
+                return `<span class="tag ${ok ? 'ok' : 'bad'}">${ok ? '✓ Diterima' : '✕ Ditolak'}</span>`
+            }
+            function render() {
+                if (!state)
+                    return;
+                const d = state;
+                $('connection').textContent = d.wifi ? '● ESP32 terhubung' : '● WiFi terputus';
+                $('connection').className = 'status ' + (d.wifi ? 'ok' : 'bad');
+                $('doorState').textContent = d.door ? 'Terbuka' : 'Tertutup';
+                $('doorState').className = 'big ' + (d.door ? 'info' : 'ok');
+                $('doorState2').textContent = $('doorState').textContent;
+                $('doorGraphic').classList.toggle('open', d.door);
+                $('doorNote').textContent = d.door ? 'Menutup otomatis dalam ' + (d.doorRemaining || 0) + ' detik' : 'Menunggu kartu atau perintah';
+                $('lightState').textContent = d.light ? 'ON' : 'OFF';
+                $('lightState').className = 'big ' + (d.light ? 'info' : '');
+                $('lightState2').textContent = $('lightState').textContent;
+                $('wifiState').textContent = d.wifi ? 'Terhubung' : 'Terputus';
+                $('wifiState').className = d.wifi ? 'ok' : 'bad';
+                $('rssi').textContent = d.rssi + ' dBm';
+                $('rssi2').textContent = d.rssi + ' dBm';
+                $('servoState').textContent = (d.servo ? 'Aktif, ' : 'Tidak aktif, ') + d.angle + '°';
+                $('servoState2').textContent = $('servoState').textContent;
+                $('rfidState').textContent = d.rfid ? 'Siap' : 'Tidak terdeteksi';
+                $('rfidReader').textContent = $('rfidState').textContent;
+                $('totalScan').textContent = d.total;
+                $('scanCount').textContent = d.total;
+                $('buzzerState').textContent = d.buzzer ? 'Berbunyi' : 'Diam';
+                $('uptime').textContent = duration(d.uptime);
+                document.querySelectorAll('[data-command]').forEach(b => {
+                    const c = b.dataset.command;
+                    b.disabled = busy || ((c === 'light-on' && d.light) || (c === 'light-off' && !d.light) || (c === 'door-close' && !d.door))
+                }
+                )
+            }
+            function drawRows(target, list) {
+                const body = $(target);
+                if (!body)
+                    return;
+                body.replaceChildren();
+                if (!list.length) {
+                    const tr = body.insertRow()
+                      , td = tr.insertCell();
+                    td.colSpan = 4;
+                    td.textContent = 'Belum ada data pemindaian.';
+                    return
+                }
+                list.forEach(l => {
+                    const tr = body.insertRow();
+                    [l.t, l.uid, l.type].forEach( (v, i) => {
+                        const td = tr.insertCell();
+                        td.dataset.label = ['Waktu', 'UID', 'Jenis'][i];
+                        td.textContent = v
+                    }
+                    );
+                    const td = tr.insertCell();
+                    td.dataset.label = 'Hasil';
+                    td.innerHTML = badge(l.ok)
+                }
+                )
+            }
+            function renderLogs() {
+                const q = $('searchUid').value.trim().toUpperCase()
+                  , f = $('filterResult').value;
+                const filtered = logs.filter(l => l.uid.toUpperCase().includes(q) && (!f || String(l.ok) === f));
+                drawRows('allRows', filtered);
+                drawRows('recentRows', logs.slice(0, 5));
+                const l = logs[0];
+                $('lastUid').textContent = l?.uid || 'Belum ada';
+                $('lastType').textContent = l?.type || '—';
+                $('lastResult').innerHTML = l ? badge(l.ok) : '—';
+                $('lastTime').textContent = l?.t || '—'
+            }
+            async function api(url, options={}) {
+                const controller = new AbortController()
+                  , timer = setTimeout( () => controller.abort(), 5000);
+                try {
+                    const response = await fetch(url, {
+                        cache: 'no-store',
+                        ...options,
+                        signal: controller.signal
+                    });
+                    if (!response.ok)
+                        throw new Error('HTTP ' + response.status);
+                    return await response.json()
+                } finally {
+                    clearTimeout(timer)
+                }
+            }
+            async function refresh() {
+                try {
+                    const d = await api('/api/status');
+                    demo = false;
+                    $('demoFlag').hidden = true;
+                    state = d;
+                    render();
+                    const data = await api('/api/logs');
+                    logs = data.logs || [];
+                    renderLogs()
+                } catch (err) {
+                    if (!demo) {
+                        demo = true;
+                        $('demoFlag').hidden = false;
+                        $('connection').textContent = '● Mode demo aktif (ESP32 belum tersambung)';
+                        $('connection').className = 'status info';
+                        state = {
+                            ...mock
+                        };
+                        logs = [...mockLogs];
+                        render();
+                        renderLogs()
+                    }
+                }
+            }
+            async function command(cmd) {
+                if (busy)
+                    return;
+                if (cmd === 'door-open' && !confirm('Buka pintu sekarang? Pastikan area pintu aman.'))
+                    return;
+                busy = true;
+                render();
+                try {
+                    if (demo) {
+                        if (cmd === 'light-on')
+                            state.light = true;
+                        if (cmd === 'light-off')
+                            state.light = false;
+                        if (cmd === 'door-open') {
+                            state.door = true;
+                            state.doorRemaining = 5;
+                            setTimeout( () => {
+                                state.door = false;
+                                state.doorRemaining = 0;
+                                render()
+                            }
+                            , 5000)
+                        }
+                        if (cmd === 'door-close') {
+                            state.door = false;
+                            state.doorRemaining = 0
+                        }
+                        render();
+                        notify('Perintah simulasi berhasil');
+                    } else {
+                        const [endpoint,param] = cmd.startsWith('light-') ? ['light', cmd.slice(6)] : ['door', cmd.slice(5)];
+                        await api('/api/' + endpoint + '?state=' + param, {
+                            method: 'POST',
+                            headers: {
+                                'X-Smart-Home': '1'
+                            }
+                        });
+                        notify('Perintah berhasil dikirim');
+                        await refresh()
+                    }
+                } catch (e) {
+                    notify('Perintah gagal: ' + e.message, true)
+                } finally {
+                    busy = false;
+                    render()
+                }
+            }
+            document.querySelectorAll('[data-command]').forEach(b => b.addEventListener('click', () => command(b.dataset.command)));
+            $('searchUid').addEventListener('input', renderLogs);
+            $('filterResult').addEventListener('change', renderLogs);
+            $('refreshLogs').addEventListener('click', async () => {
+                if (demo) {
+                    renderLogs();
+                    notify('Riwayat demo diperbarui')
+                } else {
+                    try {
+                        logs = (await api('/api/logs')).logs || [];
+                        renderLogs();
+                        notify('Riwayat diperbarui')
+                    } catch (e) {
+                        notify('Gagal memuat riwayat', true)
+                    }
+                }
+            }
+            );
+            async function loadDevice() {
+                if (demo) {
+                    $('deviceSsid').textContent = 'Demo WiFi';
+                    $('deviceIp').textContent = '192.168.1.100 (simulasi)';
+                    $('deviceHost').textContent = 'smarthome.local';
+                    $('deviceMac').textContent = '—';
+                    $('deviceHeap').textContent = '—';
+                    $('deviceVersion').textContent = '0x92 (simulasi)';
+                    return
+                }
+                try {
+                    const d = await api('/api/device');
+                    $('deviceSsid').textContent = d.ssid;
+                    $('deviceIp').textContent = d.ip;
+                    $('deviceHost').textContent = d.host;
+                    $('deviceMac').textContent = d.mac;
+                    $('deviceHeap').textContent = d.heap;
+                    $('deviceVersion').textContent = d.version
+                } catch (e) {
+                    notify('Gagal memuat informasi perangkat', true)
+                }
+            }
+            $('refreshDevice').addEventListener('click', () => loadDevice().then( () => notify('Informasi perangkat diperbarui')));
+            function tickClock() {
+                if (state?.synced && state.epoch) {
+                    $('clock').textContent = new Date(state.epoch * 1000).toLocaleString('id-ID', {
+                        timeZone: 'Asia/Jakarta',
+                        dateStyle: 'full',
+                        timeStyle: 'medium'
+                    }) + ' WIB';
+                    state.epoch++
+                } else
+                    $('clock').textContent = new Date().toLocaleString('id-ID', {
+                        dateStyle: 'full',
+                        timeStyle: 'medium'
+                    }) + ' (waktu lokal demo)'
+            }
+            if (location.hash && $(location.hash.slice(1)))
+                showView(location.hash.slice(1));
+            refresh();
+            tickClock();
+            setInterval(tickClock, 1000);
+            setInterval( () => {
+                if (demo) {
+                    state.uptime++;
+                    if (state.door && state.doorRemaining > 0)
+                        state.doorRemaining--;
+                    render()
+                }
+                refresh()
+            }
+            , 2000);
+        </script>
+    </body>
+</html>
