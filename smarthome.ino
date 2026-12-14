@@ -10,13 +10,13 @@
 // ===============================
 // KONFIGURASI WIFI & WEB
 // ===============================
-const char* WIFI_SSID = "smarthome";
-const char* WIFI_PASS = "poiuytrewq";
-const char* HOSTNAME  = "smarthome";
+const char* WIFI_SSID = "YOUR_WIFI_SSID";
+const char* WIFI_PASS = "YPUR_WIFI_PASSWORD";
+const char* HOSTNAME  = "YOUR_HOSTNAME";
 
 // Ganti kredensial ini sebelum digunakan.
-const char* WEB_USER = "smarthome";
-const char* WEB_PASS = "forsmartppl";
+const char* WEB_USER = "YOUR_WEB_USER";
+const char* WEB_PASS = "YOUR_WEB_PASSWORD";
 
 const long GMT_OFFSET_SEC = 7 * 3600; // WIB
 
